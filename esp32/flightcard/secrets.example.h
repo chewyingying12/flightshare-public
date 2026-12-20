@@ -15,6 +15,6 @@
 // Your Worker's card address
 #define CARD_URL  "https://flightshare.your-subdomain.workers.dev/api/card"
 
-// Cloudflare Access service token flightshare-esp32 (from the password manager). Needed to fetch /api/card.
+// Cloudflare Access service token (Zero Trust > Access > Service credentials). Needed to fetch /api/card.
 #define CF_CLIENT_ID      "xxxx.access"
 #define CF_CLIENT_SECRET  "xxxx"

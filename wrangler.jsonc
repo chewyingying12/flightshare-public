@@ -15,6 +15,9 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
+	// no preview addresses (<version>-flightshare.<subdomain>.workers.dev): Access only guards the main one,
+	// and the Worker does not check the Access token itself
+	"preview_urls": false,
 	"d1_databases": [
 		{
 			"binding": "DB",
