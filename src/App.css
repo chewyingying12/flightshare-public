@@ -1,0 +1,553 @@
+/* The page: exactly one screen tall, nothing scrolls outside the cards. */
+.app {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* The map fills the page. z-index 0 keeps its buttons and markers below the cards. */
+.map-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* The card column on the left. Clicks in the gaps go through to the map. */
+.overlay {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 340px;
+  margin: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.overlay > * {
+  pointer-events: auto;
+}
+
+/* If the cards are taller than the screen, they scroll here. */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.card {
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.search form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search label {
+  width: 100%;
+}
+
+/* 16px stops iPhones zooming the page when you tap the box. */
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+
+.search button {
+  padding: 6px 12px;
+  font-size: 16px;
+}
+
+/* Home bases: one line each, with the remove button on the right. */
+.home-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.home-row button {
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.home-row button:hover,
+.matches button:hover {
+  color: var(--text-h);
+  background: var(--accent-bg);
+}
+
+.add-home {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+
+/* The cities found, as a list of full-width buttons. */
+.matches button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.credit {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.credit a {
+  color: inherit;
+}
+
+/* The recentre button: bottom right, above the map credit. */
+.recentre {
+  position: absolute;
+  right: 10px;
+  bottom: 60px;
+  z-index: 2;
+  padding: 8px 14px;
+  font-size: 16px;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* A red arrow over the map, because the normal white one is hard to see on it.
+   "4 2" is the tip of the arrow. "pointer" is the backup if the picture fails. */
+.map-layer .maplibregl-canvas-container.maplibregl-interactive,
+.map-layer .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 2 L4 22 L9.5 17 L13 25 L17 23.2 L13.5 15.5 L21 15 Z' fill='%23e11d2e' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2,
+    pointer;
+}
+
+/* Home bases: a house in the base's colour, with a white outline so it shows on the map. */
+.home-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.home-icon path {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Start and end airports: big coloured pins. The gap below the box is for the point. */
+.airport-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--pin);
+  border: 2px solid #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.airport-pin.start {
+  --pin: #c2410c;
+}
+
+.airport-pin.end {
+  --pin: #6d28d9;
+}
+
+.airport-pin svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The point at the bottom of the pin. */
+.airport-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  border: 10px solid transparent;
+  border-top-color: var(--pin);
+  border-bottom-width: 0;
+  transform: translateX(-50%);
+}
+
+/* The plane when we are guessing, or have lost it. */
+.guess {
+  opacity: 0.5;
+}
+
+/* Where the plane was last really seen. */
+.last-seen {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: #6b7280;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* On a computer the sheet box does nothing: its cards sit straight in the column. */
+.sheet {
+  display: contents;
+}
+
+/* Phone: the map fills the screen, and the cards are in a sheet you drag up and down.
+   There is no drag code. .cards is a see-through box that scrolls, with an empty gap
+   above the sheet. Dragging the sheet is just scrolling, and scroll-snap makes it
+   stop at three places: small, middle and full. */
+@media (max-width: 700px) {
+  .overlay {
+    --small: 176px; /* how much of the sheet shows at its smallest */
+    inset: 0;
+    width: auto;
+    margin: 0;
+    gap: 0;
+  }
+
+  .search {
+    margin: 8px;
+    padding: 8px;
+  }
+
+  .search label {
+    width: auto;
+  }
+
+  /* Touches on the see-through part go to the map. Only .sheet takes them. */
+  .cards {
+    position: relative;
+    display: block;
+    flex: 1;
+    pointer-events: none;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  /* Stop 1, small: the empty gap above the sheet. */
+  .cards::before {
+    content: "";
+    display: block;
+    height: calc(100% - var(--small));
+    scroll-snap-align: start;
+  }
+
+  /* Stop 2, middle: an invisible mark that puts the sheet halfway up. */
+  .cards::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - var(--small));
+    height: 1px;
+    width: 1px;
+    scroll-snap-align: start;
+  }
+
+  /* Stop 3, full: the top of the sheet itself. */
+  .sheet {
+    display: block;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding-bottom: 24px;
+    pointer-events: auto;
+    background: var(--bg);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.2);
+    scroll-snap-align: start;
+  }
+
+  /* The little grey bar that shows you can drag it. */
+  .sheet::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: var(--text);
+    opacity: 0.4;
+    translate: 0 10px;
+  }
+
+  .sheet .card {
+    padding: 20px 16px 12px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sheet .card + .card {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* These move under the search box, so the sheet does not cover them. */
+  .map-layer .maplibregl-ctrl-bottom-right {
+    top: 72px;
+    bottom: auto;
+  }
+
+  .recentre {
+    top: 76px;
+    bottom: auto;
+    left: 10px;
+    right: auto;
+  }
+
+  /* You pinch to zoom on a phone, so no buttons. */
+  .maplibregl-ctrl-top-right {
+    display: none;
+  }
+}
+
+/* The form for adding a flight. */
+.flight-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.flight-form label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.flight-form input,
+.flight-form select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Two things side by side. */
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.flight-form button,
+.wide-button {
+  flex: 1;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* The part that folds away. The browser draws the arrow. */
+.fold summary {
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.fold[open] summary {
+  margin-bottom: 12px;
+}
+
+/* Saved flights: the flight on the left, the delete button on the right. */
+.saved-flight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.saved-flight strong {
+  color: var(--text-h);
+}
+
+.saved-flight p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.saved-flight button {
+  padding: 8px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.saved-flight button:hover {
+  color: var(--text-h);
+  background: var(--accent-bg);
+}
+
+.fold + .fold {
+  margin-top: 12px;
+}
+
+/* Looking at another flight: the way back to his. */
+.own-flight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.own-flight p {
+  margin: 0;
+}
+
+.own-flight button {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Saved flights: the words take the space, so Edit and delete sit together on the right. */
+.saved-flight > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Editing a saved flight, in its place in the list. */
+.saved-flight + .flight-form,
+.flight-form + .saved-flight {
+  margin-top: 16px;
+}
+
+/* The route: start, a bar filled up to where he is, end. */
+.route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.route strong {
+  color: var(--text-h);
+}
+
+.route progress {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  accent-color: #6d28d9;
+}
+
+/* Where is he now: why we think so, then one button per usual airport. */
+.where-why {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.where-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.where-quick button {
+  padding: 6px 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* the one he is at now */
+.where-quick button[aria-pressed="true"] {
+  color: #fff;
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+
+.where-form .pair {
+  align-items: flex-start;
+}
+
+/* line the Set button up with the box, below the label */
+.where-form .pair > button {
+  margin-top: 22px;
+}
+
+.where-form button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* An airport box: the box, then the suggestions under it. Takes its share of a .pair row. */
+.airport-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.airport-input label {
+  display: block;
+}
+
+.airport-input .matches button {
+  font-size: 14px;
+}
+
+.airport-input .matches strong {
+  color: var(--text-h);
+}
+
+/* A local time next to a place: quieter than the name, digits all the same width so it doesn't jiggle. */
+.local-time {
+  margin-left: 6px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;      /* "18:23 local" stays together */
+}
